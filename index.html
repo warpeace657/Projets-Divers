@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz Surprise</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            color: white;
+
+            background:
+                radial-gradient(circle at 20% 20%, #a77bea 0%, transparent 35%),
+                radial-gradient(circle at 80% 80%, #7543b5 0%, transparent 40%),
+                linear-gradient(135deg, #211333, #392052, #59347c);
+        }
+
+        /* Decorations */
+
+        .decoration {
+            position: fixed;
+            font-size: 30px;
+            opacity: 0.45;
+            pointer-events: none;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .star1 {
+            top: 10%;
+            left: 10%;
+        }
+
+        .star2 {
+            top: 20%;
+            right: 12%;
+            animation-delay: 1s;
+        }
+
+        .star3 {
+            bottom: 15%;
+            left: 15%;
+            animation-delay: 2s;
+        }
+
+        .star4 {
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(15deg);
+            }
+        }
+
+        /* Main container */
+
+        .container {
+            position: relative;
+            width: 90%;
+            max-width: 520px;
+            padding: 40px 30px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            box-shadow:
+                0 15px 50px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(180, 130, 255, 0.15);
+        }
+
+        .birthday-icon {
+            font-size: 55px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #f0d9ff;
+            font-size: 30px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 15px #c18cff;
+        }
+
+        .subtitle {
+            color: #e5d2f8;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .progress {
+            color: #e6caff;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Progress bar */
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #d6a5ff, #f1c9ff);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        /* Question popup */
+
+        .popup {
+            position: relative;
+            overflow: hidden;
+            background: rgba(40, 20, 65, 0.65);
+            padding: 35px 20px;
+            border-radius: 18px;
+            border: 1px solid rgba(220, 185, 255, 0.3);
+            min-height: 230px;
+        }
+
+        .question {
+            font-size: 21px;
+            font-weight: 600;
+            color: #fff0ff;
+            line-height: 1.5;
+            margin-bottom: 35px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 13px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition:
+                transform 0.2s,
+                box-shadow 0.2s,
+                left 0.15s,
+                top 0.15s;
+        }
+
+        /* Yes button */
+
+        .yes {
+            background: linear-gradient(135deg, #c18aff, #9958d4);
+            color: white;
+            box-shadow: 0 5px 15px #a05bd866;
+        }
+
+        .yes:hover {
+            transform: scale(1.08);
+            box-shadow: 0 5px 25px #c18affaa;
+        }
+
+        /* No button */
+
+        .no {
+            background: linear-gradient(135deg, #8051ae, #633b8e);
+            color: white;
+            box-shadow: 0 5px 15px #633b8e88;
+        }
+
+        .no:hover {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Messages */
+
+        .message {
+            margin-top: 25px;
+            min-height: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .success {
+            color: #c8ffdf;
+        }
+
+        .error {
+            color: #ffb8e2;
+        }
+
+        /* Completion */
+
+        .completion {
+            padding: 20px 5px;
+        }
+
+        .completion h2 {
+            color: #f1d2ff;
+            font-size: 29px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #c18aff;
+        }
+
+        .completion p {
+            color: #eadcf8;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .final-icon {
+            font-size: 65px;
+            margin-bottom: 15px;
+        }
+
+        .restart {
+            background: linear-gradient(135deg, #c18aff, #9251ca);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .restart:hover {
+            transform: scale(1.07);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Footer */
+
+        .footer {
+            color: #cdb6e5;
+            font-size: 12px;
+            margin-top: 25px;
+            opacity: 0.8;
+        }
+
+        /* Confetti */
+
+        .confetti {
+            position: fixed;
+            top: -20px;
+            pointer-events: none;
+            z-index: 100;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 18px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            button {
+                padding: 12px 22px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Decorations -->
+
+    <div class="decoration star1">✨</div>
+    <div class="decoration star2">💜</div>
+    <div class="decoration star3">⭐</div>
+    <div class="decoration star4">🎀</div>
+
+    <!-- Main content -->
+
+    <div class="container">
+
+        <!-- Header -->
+
+        <div id="header">
+
+            <div class="birthday-icon">🎂</div>
+
+            <h1>Quiz Surprise</h1>
+
+            <p class="subtitle">
+                Une petite surprise t'attend...
+                Mais avant, tu dois répondre à quelques questions ! 💜
+            </p>
+
+        </div>
+
+        <div class="progress" id="progress">
+            Question 1 / 5
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Question popup -->
+
+        <div class="popup" id="quizPopup">
+
+            <div class="question" id="question"></div>
+
+            <div class="buttons">
+
+                <button class="yes">Oui</button>
+
+                <button class="no">Non</button>
+
+            </div>
+
+            <div class="message" id="message"></div>
+
+        </div>
+
+        <!-- Completion screen -->
+
+        <div id="completion" class="completion hidden">
+
+            <div class="final-icon">🎉💜🎂</div>
+
+            <h2>Joyeux anniversaire Kéliane !</h2>
+
+            <p>
+                Tu as réussi à répondre à toutes les questions !
+
+                <br><br>
+
+                J'espère que ce petit quiz t'auras fais rire un bon coup ! 😄
+                J'espère aussi que tu passeras une merveilleuse journée
+                plein de joie et de bonne humeur !
+                Je tiens a te remercier pour être
+                la personne merveilleuse que tu es !
+                Joyeux Anniversaire Kéliane ! 🎉💜🎂
+
+                <br><br>
+
+                Profite bien de ta journée !
+                Tu le mérite ! 💜
+            </p>
+
+            <button class="restart">Recommencer</button>
+
+        </div>
+
+        <div class="footer">
+            Fait avec amour juste pour toi 💜
+        </div>
+
+    </div>
+
+    <script>
+
+        // Questions et messages personnalisés
+
+        const questions = [
+            {
+                question: "Sommes-nous présentement le 8 Décembre?",
+                answer: "yes",
+                yesText: "Oui",
+                noText: "Non",
+                error: "Vraiment? Tu ne regarde donc jamais la date du jour? Essaie encore",
+                success: "Exactement ! Tu as intérêt à ne pas oublier cette date ! 💜"
+            },
+            {
+                question: "Est-ce une journée spécial aujourd'hui?",
+                answer: "yes",
+                yesText: "Bien sûr !",
+                noText: "Pas du tout",
+                error: "Sérieux? Tu as vraiment oublié?",
+                success: "Eh oui ! Aujourd'hui est une journée qui t'est entièrement dédiée ! 🎉"
+            },
+            {
+                question: "Quel genre de journée spécial?",
+                answer: "yes",
+                yesText: "Une fête !",
+                noText: "C'est Noël, évidemment !",
+                error: "Noël n'est pas le 8 décembre !",
+                success: "Exact ! Mais pas n'importe quelle fête... 🎂"
+            },
+            {
+                question: "C'est la fête à qui?",
+                answer: "yes",
+                yesText: "Kéliane",
+                noText: "Gertrude",
+                error: "C'est qui Gertrude ?!",
+                success: "Évidemment que c'est toi ! Qui d'autre ?! 💜"
+            },
+            {
+                question: "Est-tu prête, Kéliane?",
+                answer: "yes",
+                yesText: "Oui, absolument !",
+                noText: "Prête pour quoi?",
+                error: "Tu verras ! ;)",
+                success: "Alors prépare-toi... Ta petite surprise arrive ! 🎁"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let isTransitioning = false;
+
+        const headerElement = document.getElementById("header");
+        const questionElement = document.getElementById("question");
+        const progressElement = document.getElementById("progress");
+        const progressFill = document.getElementById("progressFill");
+        const messageElement = document.getElementById("message");
+        const popupElement = document.getElementById("quizPopup");
+        const completionElement = document.getElementById("completion");
+
+        const yesButton = document.querySelector(".yes");
+        const noButton = document.querySelector(".no");
+        const restartButton = document.querySelector(".restart");
+
+        // Button event listeners
+
+        yesButton.addEventListener("click", () => {
+            checkAnswer("yes");
+        });
+
+        noButton.addEventListener("click", () => {
+            checkAnswer("no");
+        });
+
+        // Move the incorrect button when clicked
+
+        function moveWrongButton(button) {
+
+            const popupWidth = popupElement.clientWidth;
+            const popupHeight = popupElement.clientHeight;
+
+            const buttonWidth = button.offsetWidth;
+            const buttonHeight = button.offsetHeight;
+
+            const maxX = popupWidth - buttonWidth - 10;
+            const maxY = popupHeight - buttonHeight - 10;
+
+            const randomX = Math.random() * Math.max(0, maxX);
+            const randomY = Math.random() * Math.max(0, maxY);
+
+            button.style.position = "absolute";
+            button.style.left = randomX + "px";
+            button.style.top = randomY + "px";
+            button.style.zIndex = "10";
+        }
+
+        // Display current question
+
+        function showQuestion() {
+
+            const current = questions[currentQuestion];
+
+            questionElement.textContent = current.question;
+
+            progressElement.textContent =
+                `Question ${currentQuestion + 1} / ${questions.length}`;
+
+            progressFill.style.width =
+                `${(currentQuestion / questions.length) * 100}%`;
+
+            yesButton.textContent = current.yesText || "Oui";
+            noButton.textContent = current.noText || "Non";
+
+            messageElement.textContent = "";
+            messageElement.className = "message";
+
+            // Reset button positions
+
+            [yesButton, noButton].forEach(button => {
+                button.style.position = "";
+                button.style.left = "";
+                button.style.top = "";
+                button.style.zIndex = "";
+            });
+
+        }
+
+        // Check answer
+
+        function checkAnswer(answer) {
+
+            if (isTransitioning) return;
+
+            const current = questions[currentQuestion];
+
+            if (answer === current.answer) {
+
+                isTransitioning = true;
+
+                messageElement.textContent = current.success;
+                messageElement.className = "message success";
+
+                yesButton.disabled = true;
+                noButton.disabled = true;
+
+                setTimeout(() => {
+
+                    currentQuestion++;
+
+                    if (currentQuestion < questions.length) {
+
+                        showQuestion();
+
+                    } else {
+
+                        progressFill.style.width = "100%";
+                        finishQuiz();
+
+                    }
+
+                    yesButton.disabled = false;
+                    noButton.disabled = false;
+
+                    isTransitioning = false;
+
+                }, 800);
+
+            } else {
+
+                messageElement.textContent = current.error;
+                messageElement.className = "message error";
+
+                const wrongButton =
+                    answer === "yes" ? yesButton : noButton;
+
+                moveWrongButton(wrongButton);
+
+            }
+        }
+
+        // Birthday confetti
+
+        function launchConfetti() {
+
+            const symbols = ["💜", "✨", "🎉", "🎀", "⭐", "💖"];
+
+            for (let i = 0; i < 45; i++) {
+
+                const confetti = document.createElement("div");
+
+                confetti.className = "confetti";
+
+                confetti.textContent =
+                    symbols[Math.floor(Math.random() * symbols.length)];
+
+                confetti.style.left = Math.random() * 100 + "vw";
+
+                confetti.style.animationDuration =
+                    (2 + Math.random() * 3) + "s";
+
+                confetti.style.fontSize =
+                    (15 + Math.random() * 20) + "px";
+
+                document.body.appendChild(confetti);
+
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+
+            }
+        }
+
+        // Finish quiz
+
+        function finishQuiz() {
+
+            // Hide the header
+
+            headerElement.classList.add("hidden");
+
+            popupElement.classList.add("hidden");
+            progressElement.classList.add("hidden");
+            document.querySelector(".progress-bar").classList.add("hidden");
+
+            completionElement.classList.remove("hidden");
+
+            launchConfetti();
+
+        }
+
+        // Restart quiz
+
+        function restartQuiz() {
+
+            if (isTransitioning) return;
+
+            currentQuestion = 0;
+
+            // Show the header again
+
+            headerElement.classList.remove("hidden");
+
+            yesButton.disabled = false;
+            noButton.disabled = false;
+
+            completionElement.classList.add("hidden");
+            popupElement.classList.remove("hidden");
+            progressElement.classList.remove("hidden");
+            document.querySelector(".progress-bar").classList.remove("hidden");
+
+            showQuestion();
+
+        }
+
+        // Restart button
+
+        restartButton.addEventListener("click", restartQuiz);
+
+        // Initialize quiz
+
+        showQuestion();
+
+    </script>
+
+</body>
+
+</html>
